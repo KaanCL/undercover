@@ -1,8 +1,8 @@
 # Status
 
-The pilot is being built from `docs/PLAN.md`. Phase 1 is done.
+The pilot is being built from `docs/PLAN.md`. Phases 1 and 2 are done.
 
-- `backend/`: the records in SQLite, and the API that reads them
+- `backend/`: the records in SQLite, the API, and the rules for decisions, payments and sign-off
 - `agent/`: a hello-world skeleton
 - `dashboard/`: one page that shows whether the backend is up
 - `e2e/`: one test of that page

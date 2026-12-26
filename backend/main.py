@@ -6,7 +6,18 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from backend import claims, db
-from backend.models import Claim, ClaimSummary, Document, Handler
+from backend.models import (
+    ChangedDecision,
+    Claim,
+    ClaimSummary,
+    Document,
+    Handler,
+    NewDecision,
+    NewStep,
+    Payment,
+    SignOff,
+    Step,
+)
 from backend.seed import DATA, seed
 
 
@@ -38,6 +49,69 @@ def list_claims() -> list[ClaimSummary]:
 def get_claim(claim_id: str) -> Claim:
     """Get one claim with its policy, plan terms, claim history and decisions."""
     with db.transaction() as connection:
+        return claims.get(connection, claim_id)
+
+
+@app.post("/api/claims/{claim_id}/start", operation_id="start_claim")
+def start_claim(claim_id: str) -> Claim:
+    """Take a waiting claim and mark it in progress."""
+    with db.transaction() as connection:
+        claims.move(connection, claim_id, "waiting", "in_progress")
+        return claims.get(connection, claim_id)
+
+
+@app.post("/api/claims/{claim_id}/release", operation_id="release_claim")
+def release_claim(claim_id: str) -> Claim:
+    """Put a claim in progress back in the queue without a decision."""
+    with db.transaction() as connection:
+        claims.move(connection, claim_id, "in_progress", "waiting")
+        return claims.get(connection, claim_id)
+
+
+@app.get("/api/claims/{claim_id}/steps", operation_id="list_steps")
+def list_steps(claim_id: str) -> list[Step]:
+    """List what the agent has done on a claim, in order."""
+    with db.transaction() as connection:
+        return claims.steps(connection, claim_id)
+
+
+@app.post("/api/claims/{claim_id}/steps", operation_id="add_step")
+def add_step(claim_id: str, step: NewStep) -> NewStep:
+    """Record something the agent did on a claim."""
+    with db.transaction() as connection:
+        claims.add_step(connection, claim_id, step)
+    return step
+
+
+@app.post("/api/claims/{claim_id}/decision", operation_id="decide_claim")
+def decide_claim(claim_id: str, decision: NewDecision) -> Claim:
+    """Record the agent's decision on a claim in progress."""
+    with db.transaction() as connection:
+        claims.decide(connection, claim_id, decision)
+        return claims.get(connection, claim_id)
+
+
+@app.post("/api/claims/{claim_id}/payment", operation_id="pay_claim")
+def pay_claim(claim_id: str, payment: Payment) -> Claim:
+    """Pay an approved claim. A payout over the limit needs a sign-off first."""
+    with db.transaction() as connection:
+        claims.pay(connection, claim_id, payment.amount)
+        return claims.get(connection, claim_id)
+
+
+@app.post("/api/claims/{claim_id}/sign-off", operation_id="sign_off_claim")
+def sign_off_claim(claim_id: str, sign_off: SignOff) -> Claim:
+    """Sign off a claim over the limit as a handler, which pays it."""
+    with db.transaction() as connection:
+        claims.sign_off(connection, claim_id, sign_off.handler_id)
+        return claims.get(connection, claim_id)
+
+
+@app.post("/api/claims/{claim_id}/change-decision", operation_id="change_decision")
+def change_decision(claim_id: str, change: ChangedDecision) -> Claim:
+    """Change the decision on an unpaid claim as a handler. An approval is paid."""
+    with db.transaction() as connection:
+        claims.change_decision(connection, claim_id, change.handler_id, change)
         return claims.get(connection, claim_id)
 
 

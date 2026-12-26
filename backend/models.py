@@ -1,11 +1,54 @@
 """What the API accepts and returns."""
 
-from typing import Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel
+from pydantic import AfterValidator, BaseModel, Field, model_validator
 
 State = Literal["waiting", "in_progress", "waiting_for_sign_off", "decided"]
 DecisionType = Literal["approve", "decline", "refer"]
+Money = Annotated[
+    float, Field(ge=0, allow_inf_nan=False), AfterValidator(lambda v: round(v, 2))
+]
+Text = Annotated[str, Field(min_length=1)]
+
+
+class NewDecision(BaseModel):
+    decision: DecisionType
+    payout: Money
+    reasons: Text
+    policy_section: Text
+
+    @model_validator(mode="after")
+    def payout_matches_decision(self) -> Self:
+        """Only an approval has a payout, and it always has one."""
+        if (self.decision == "approve") != (self.payout > 0):
+            raise ValueError(
+                "An approval needs a payout above zero. "
+                "A decline or a referral needs a payout of zero."
+            )
+        return self
+
+
+class ChangedDecision(NewDecision):
+    handler_id: str
+
+
+class Payment(BaseModel):
+    amount: Money
+
+
+class SignOff(BaseModel):
+    handler_id: str
+
+
+class NewStep(BaseModel):
+    thread_id: str
+    title: str
+    detail: str
+
+
+class Step(NewStep):
+    created_at: str
 
 
 class Document(BaseModel):

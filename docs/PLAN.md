@@ -84,17 +84,17 @@ Add the operations that change a claim, with the rules above. They come before t
 
 Success criteria, each covered by a test:
 
-- [ ] An approval of exactly $1,000.00 is `decided` and can be paid
-- [ ] An approval of $1,000.01 is `waiting_for_sign_off`, and paying it returns 409 and records no payment
-- [ ] Signing off that claim records the handler, pays it and makes it `decided`
-- [ ] A handler can decline an over-limit approval, approve a declined claim and settle a referred one, and an approval is then paid
-- [ ] After a change, the claim shows both decisions, the handler and their reason
-- [ ] Changing a paid claim, or one the agent has not decided, returns 409
-- [ ] A second payment, a different amount, and a payment on a declined or referred claim each return 409
-- [ ] Starting a claim that is not waiting, and deciding one that is not in progress, each return 409
-- [ ] An approval with a zero payout, and a decline with a payout, each return 422
-- [ ] The same over-limit path works with `curl` against a running backend
-- [ ] `npm run check:python` passes
+- [x] An approval of exactly $1,000.00 is `decided` and can be paid
+- [x] An approval of $1,000.01 is `waiting_for_sign_off`, and paying it returns 409 and records no payment
+- [x] Signing off that claim records the handler, pays it and makes it `decided`
+- [x] A handler can decline an over-limit approval, approve a declined claim and settle a referred one, and an approval is then paid
+- [x] After a change, the claim shows both decisions, the handler and their reason
+- [x] Changing a paid claim, or one the agent has not decided, returns 409
+- [x] A second payment, a different amount, and a payment on a declined or referred claim each return 409
+- [x] Starting a claim that is not waiting, and deciding one that is not in progress, each return 409
+- [x] An approval with a zero payout, and a decline with a payout, each return 422
+- [x] The same over-limit path works with `curl` against a running backend
+- [x] `npm run check:python` passes
 
 ## Phase 3: The agent
 

@@ -1,6 +1,8 @@
 import { type Claim, useClaim } from "./api";
 import { Badge } from "./Badge";
 import { DecisionPanel } from "./DecisionPanel";
+import { HandlerActions } from "./HandlerActions";
+import { Steps } from "./Steps";
 import { date, label, money } from "./format";
 import { Loading } from "./Loading";
 
@@ -97,7 +99,7 @@ function History({ claim }: Readonly<{ claim: Claim }>) {
 }
 
 export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
-  const { data: claim, error } = useClaim(claimId);
+  const { data: claim, error, refresh } = useClaim(claimId);
   if (!claim) return <Loading error={error} />;
 
   return (
@@ -118,6 +120,10 @@ export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
         </div>
         <div>
           <DecisionPanel claim={claim} />
+          {claim.decision && claim.paid_amount === null && (
+            <HandlerActions claim={claim} onDone={refresh} />
+          )}
+          <Steps claimId={claim.claim_id} />
           <PolicyPanel claim={claim} />
           <History claim={claim} />
         </div>

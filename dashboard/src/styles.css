@@ -215,6 +215,49 @@ tbody tr:nth-child(odd) {
   background: var(--page);
 }
 
+.steps {
+  margin: 0;
+  padding-left: 24px;
+}
+
+.steps li {
+  margin-bottom: 10px;
+}
+
+form {
+  display: grid;
+  gap: 14px;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea,
+button {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+}
+
+button {
+  background: var(--sea-green);
+  color: var(--midnight);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panel form + details {
+  margin-top: 16px;
+}
+
 .document {
   overflow-wrap: anywhere;
   white-space: pre-wrap;

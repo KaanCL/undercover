@@ -139,11 +139,11 @@ Add the two parts where people and the agent meet.
 
 Success criteria:
 
-- [ ] Component tests cover the steps, the polling, the sign-off and the change of decision
-- [ ] With the claim page open and the agent running on that claim, new steps appear without a refresh
-- [ ] In the browser, signing off an over-limit claim shows it as decided and paid, with the handler's name
-- [ ] In the browser, changing a referred claim to an approval shows both decisions and the payment
-- [ ] `npm run check:ts` passes
+- [x] Component tests cover the steps, the polling, the sign-off and the change of decision
+- [x] With the claim page open and the agent running on that claim, new steps appear without a refresh
+- [x] In the browser, signing off an over-limit claim shows it as decided and paid, with the handler's name
+- [x] In the browser, changing a referred claim to an approval shows both decisions and the payment
+- [x] `npm run check:ts` passes
 
 ## Phase 6: End to end
 

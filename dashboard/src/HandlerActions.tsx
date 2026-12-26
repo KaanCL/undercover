@@ -6,16 +6,17 @@ import {
   signOff,
   useHandlers,
 } from "./api";
-import { money } from "./format";
+import { useLanguage } from "./language";
 
 function HandlerSelect() {
+  const { t } = useLanguage();
   const { data: handlers = [] } = useHandlers();
   return (
     <label>
-      Handler
+      {t.handler}
       <select name="handler" required defaultValue="">
         <option value="" disabled>
-          Choose your name
+          {t.chooseName}
         </option>
         {handlers.map((handler) => (
           <option key={handler.handler_id} value={handler.handler_id}>
@@ -28,11 +29,12 @@ function HandlerSelect() {
 }
 
 function ChangeFields({ claim }: Readonly<{ claim: Claim }>) {
+  const { t } = useLanguage();
   const [decision, setDecision] = useState<DecisionType>("approve");
   return (
     <>
       <label>
-        New decision
+        {t.newDecision}
         <select
           name="decision"
           value={decision}
@@ -40,19 +42,19 @@ function ChangeFields({ claim }: Readonly<{ claim: Claim }>) {
             setDecision(event.target.value as DecisionType);
           }}
         >
-          <option value="approve">Approve and pay</option>
-          <option value="decline">Decline</option>
-          <option value="refer">Refer</option>
+          <option value="approve">{t.approveAndPay}</option>
+          <option value="decline">{t.decisions.decline}</option>
+          <option value="refer">{t.decisions.refer}</option>
         </select>
       </label>
       {decision === "approve" && (
         <label>
-          Payout in US dollars
+          {t.payoutInDollars}
           <input name="payout" type="number" min="0.01" step="0.01" required />
         </label>
       )}
       <label>
-        Policy section
+        {t.policySection}
         <input
           name="section"
           required
@@ -60,7 +62,7 @@ function ChangeFields({ claim }: Readonly<{ claim: Claim }>) {
         />
       </label>
       <label>
-        Reason
+        {t.reason}
         <textarea name="reasons" rows={3} required />
       </label>
     </>
@@ -82,6 +84,7 @@ export function HandlerActions({
   claim,
   onDone,
 }: Readonly<{ claim: Claim; onDone: () => void }>) {
+  const { t, money } = useLanguage();
   const [error, setError] = useState<string>();
 
   function submit(
@@ -100,7 +103,7 @@ export function HandlerActions({
 
   return (
     <section className="panel">
-      <h2>Your review</h2>
+      <h2>{t.review}</h2>
       {error && <p role="alert">{error}</p>}
       {claim.state === "waiting_for_sign_off" && claim.decision && (
         <form
@@ -110,15 +113,13 @@ export function HandlerActions({
             );
           }}
         >
-          <p>
-            This payout of {money(claim.decision.payout)} needs your sign-off.
-          </p>
+          <p>{t.needsSignOff(money(claim.decision.payout))}</p>
           <HandlerSelect />
-          <button type="submit">Sign off and pay</button>
+          <button type="submit">{t.signOff}</button>
         </form>
       )}
       <details>
-        <summary>Change decision</summary>
+        <summary>{t.changeDecision}</summary>
         <form
           onSubmit={(event) => {
             submit(event, (form) =>
@@ -128,7 +129,7 @@ export function HandlerActions({
         >
           <HandlerSelect />
           <ChangeFields claim={claim} />
-          <button type="submit">Save the change</button>
+          <button type="submit">{t.save}</button>
         </form>
       </details>
     </section>

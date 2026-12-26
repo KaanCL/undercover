@@ -1,18 +1,19 @@
 import type { Claim, Decision } from "./api";
-import { label, money, time } from "./format";
+import { useLanguage } from "./language";
 
 function DecisionDetails({ decision }: Readonly<{ decision: Decision }>) {
+  const { t, money, time } = useLanguage();
   return (
     <>
       <p className="outcome">
-        <strong>{label(decision.decision)}</strong>
+        <strong>{t.decisions[decision.decision]}</strong>
         {decision.payout > 0 && (
           <span className="code">{money(decision.payout)}</span>
         )}
       </p>
       <p>{decision.reasons}</p>
       <p className="muted">
-        Policy section: {decision.policy_section}
+        {t.policySection}: {decision.policy_section}
         <br />
         {decision.decided_by}, {time(decision.decided_at)}
       </p>
@@ -20,31 +21,33 @@ function DecisionDetails({ decision }: Readonly<{ decision: Decision }>) {
   );
 }
 
-function payment(claim: Claim) {
+function Payment({ claim }: Readonly<{ claim: Claim }>) {
+  const { t, money, time } = useLanguage();
   if (claim.paid_amount !== null && claim.paid_at) {
-    return `Paid ${money(claim.paid_amount)}, ${time(claim.paid_at)}`;
+    return <p>{t.paid(money(claim.paid_amount), time(claim.paid_at))}</p>;
   }
   if (claim.state === "waiting_for_sign_off") {
-    return "Not paid. The payment waits for a handler's sign-off.";
+    return <p>{t.paymentWaits}</p>;
   }
-  return claim.decision?.decision === "approve" ? "Not paid" : undefined;
+  return claim.decision?.decision === "approve" ? <p>{t.notPaid}</p> : null;
 }
 
 export function DecisionPanel({ claim }: Readonly<{ claim: Claim }>) {
+  const { t } = useLanguage();
   const earlier = claim.decisions.slice(0, -1).reverse();
   return (
     <section className="panel">
-      <h2>Decision</h2>
+      <h2>{t.decision}</h2>
       {claim.decision ? (
         <DecisionDetails decision={claim.decision} />
       ) : (
-        <p>No decision yet.</p>
+        <p>{t.noDecision}</p>
       )}
-      {claim.decision && <p>{payment(claim)}</p>}
-      {claim.signed_off_by && <p>Signed off by {claim.signed_off_by}</p>}
+      <Payment claim={claim} />
+      {claim.signed_off_by && <p>{t.signedOffBy(claim.signed_off_by)}</p>}
       {earlier.map((decision) => (
         <div key={decision.decided_at + decision.decision} className="earlier">
-          <h3>Earlier decision</h3>
+          <h3>{t.earlierDecision}</h3>
           <DecisionDetails decision={decision} />
         </div>
       ))}

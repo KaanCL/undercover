@@ -42,6 +42,10 @@ nav a {
   font-weight: 500;
 }
 
+.language {
+  margin-left: auto;
+}
+
 .brand {
   color: var(--ink);
   font-size: 1.4rem;

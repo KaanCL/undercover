@@ -41,6 +41,7 @@ function sent(path: string): unknown {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  localStorage.clear();
   vi.unstubAllGlobals();
 });
 
@@ -158,4 +159,19 @@ it("shows why the backend refused", async () => {
   expect((await screen.findByRole("alert")).textContent).toContain(
     "already paid",
   );
+});
+
+it("switches to Turkish and remembers it", async () => {
+  show("#/claims/CLM-1001", { [CLAIM]: overLimit });
+  await screen.findByText("What happened");
+  fill("Language", "tr");
+  expect(screen.getByText("Ne oldu")).toBeDefined();
+  expect(screen.getByText("Onay bekliyor")).toBeDefined();
+  expect(screen.getByText(/Seyahat gecikmesi/)).toBeDefined();
+  expect(screen.getByText(/^\$420,00 tutarındaki/)).toBeDefined();
+  expect(document.documentElement.lang).toBe("tr");
+
+  cleanup();
+  show("#/", { "/api/claims": [paid] });
+  expect(await screen.findByText("Talep kuyruğu")).toBeDefined();
 });

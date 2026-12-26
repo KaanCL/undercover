@@ -1,9 +1,10 @@
 import { type ClaimSummary, type State, useClaims } from "./api";
 import { Badge } from "./Badge";
-import { label, money, STATES } from "./format";
+import { useLanguage } from "./language";
 import { Loading } from "./Loading";
 
 function Row({ claim }: Readonly<{ claim: ClaimSummary }>) {
+  const { t, money, label } = useLanguage();
   const { decision } = claim;
   return (
     <tr>
@@ -21,23 +22,24 @@ function Row({ claim }: Readonly<{ claim: ClaimSummary }>) {
       <td>
         <Badge state={claim.state} />
       </td>
-      <td>{decision && label(decision.decision)}</td>
+      <td>{decision && t.decisions[decision.decision]}</td>
       <td className="number">{decision && money(decision.payout)}</td>
     </tr>
   );
 }
 
 export function Queue() {
+  const { t } = useLanguage();
   const { data: claims, error } = useClaims();
   if (!claims) return <Loading error={error} />;
 
   return (
     <>
-      <h1>Claims queue</h1>
+      <h1>{t.claimsQueue}</h1>
       <dl className="counts">
-        {(Object.keys(STATES) as State[]).map((state) => (
+        {(Object.keys(t.states) as State[]).map((state) => (
           <div key={state} className={`count ${state}`}>
-            <dt>{STATES[state]}</dt>
+            <dt>{t.states[state]}</dt>
             <dd>{claims.filter((claim) => claim.state === state).length}</dd>
           </div>
         ))}
@@ -46,13 +48,13 @@ export function Queue() {
         <table>
           <thead>
             <tr>
-              <th>Claim</th>
-              <th>Customer</th>
-              <th>Type</th>
-              <th className="number">Claimed</th>
-              <th>State</th>
-              <th>Decision</th>
-              <th className="number">Payout</th>
+              <th>{t.claim}</th>
+              <th>{t.customer}</th>
+              <th>{t.type}</th>
+              <th className="number">{t.claimed}</th>
+              <th>{t.state}</th>
+              <th>{t.decision}</th>
+              <th className="number">{t.payout}</th>
             </tr>
           </thead>
           <tbody>

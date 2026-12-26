@@ -69,3 +69,14 @@ test("a handler changes a decision", async ({ page, request }) => {
   await expect(page.getByText("The missing receipt arrived.")).toBeVisible();
   await expect(page.getByText("Reasons from the test.")).toBeVisible();
 });
+
+test("the dashboard stays in Turkish once chosen", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Language").selectOption("Türkçe");
+  await expect(
+    page.getByRole("heading", { name: "Talep kuyruğu" }),
+  ).toBeVisible();
+  await page.reload();
+  await page.getByRole("link", { name: "CLM-1001" }).click();
+  await expect(page.getByRole("heading", { name: "Ne oldu" })).toBeVisible();
+});

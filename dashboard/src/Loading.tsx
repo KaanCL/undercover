@@ -1,7 +1,12 @@
+import { useLanguage } from "./language";
+
 export function Loading({ error }: Readonly<{ error: string | undefined }>) {
+  const { t } = useLanguage();
   return error ? (
-    <p role="alert">This page could not load. {error}</p>
+    <p role="alert">
+      {t.loadFailed} {error}
+    </p>
   ) : (
-    <p>Loading</p>
+    <p>{t.loading}</p>
   );
 }

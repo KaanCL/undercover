@@ -17,6 +17,7 @@ function translation(language: Language) {
   });
 
   return {
+    language,
     t: strings,
     money: (amount: number) => dollars.format(amount),
     date: (iso: string) => day.format(new Date(`${iso}T00:00:00`)),
@@ -36,7 +37,9 @@ export const TRANSLATIONS = {
   tr: translation("tr"),
 };
 
-export const LanguageContext = createContext(TRANSLATIONS.en);
+export const LanguageContext = createContext<ReturnType<typeof translation>>(
+  TRANSLATIONS.en,
+);
 export const useLanguage = () => useContext(LanguageContext);
 
 /** Returns the language chosen last time, or English. */

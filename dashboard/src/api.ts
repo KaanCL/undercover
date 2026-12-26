@@ -9,6 +9,7 @@ export interface Decision {
   decision: DecisionType;
   payout: number;
   reasons: string;
+  reasons_tr: string;
   policy_section: string;
   decided_at: string;
 }

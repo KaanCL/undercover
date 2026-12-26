@@ -166,6 +166,7 @@ it("switches to Turkish and remembers it", async () => {
   await screen.findByText("What happened");
   fill("Language", "tr");
   expect(screen.getByText("Ne oldu")).toBeDefined();
+  expect(screen.getByText("Gecikme teminat kapsamında.")).toBeDefined();
   expect(screen.getByText("Onay bekliyor")).toBeDefined();
   expect(screen.getByText(/Seyahat gecikmesi/)).toBeDefined();
   expect(screen.getByText(/^\$420,00 tutarındaki/)).toBeDefined();

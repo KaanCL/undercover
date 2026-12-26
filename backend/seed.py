@@ -27,6 +27,7 @@ TABLES = {
         decision TEXT NOT NULL,
         payout REAL NOT NULL,
         reasons TEXT NOT NULL,
+        reasons_tr TEXT NOT NULL,
         policy_section TEXT NOT NULL,
         decided_at TEXT NOT NULL""",
     "steps": """

@@ -29,6 +29,10 @@ class NewDecision(BaseModel):
         return self
 
 
+class AgentDecision(NewDecision):
+    reasons_tr: Text
+
+
 class ChangedDecision(NewDecision):
     handler_id: str
 
@@ -65,6 +69,7 @@ class Decision(BaseModel):
     decision: DecisionType
     payout: float
     reasons: str
+    reasons_tr: str
     policy_section: str
     decided_at: str
 

@@ -8,12 +8,12 @@ from fastapi import FastAPI
 
 from backend import claims, db
 from backend.models import (
+    AgentDecision,
     ChangedDecision,
     Claim,
     ClaimSummary,
     Document,
     Handler,
-    NewDecision,
     NewStep,
     Payment,
     SignOff,
@@ -87,7 +87,7 @@ def add_step(claim_id: str, step: NewStep) -> NewStep:
 
 
 @app.post("/api/claims/{claim_id}/decision", operation_id="decide_claim")
-def decide_claim(claim_id: str, decision: NewDecision) -> Claim:
+def decide_claim(claim_id: str, decision: AgentDecision) -> Claim:
     """Record the agent's decision on a claim in progress."""
     with db.transaction() as connection:
         claims.decide(connection, claim_id, decision)

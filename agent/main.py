@@ -76,6 +76,7 @@ def claim_tools(claim_id: str) -> list[BaseTool]:
         decision: Literal["approve", "decline", "refer"],
         payout: float,
         reasons: str,
+        reasons_tr: str,
         policy_section: str,
     ) -> str:
         """Record your decision on the claim. You can do this once.
@@ -83,13 +84,15 @@ def claim_tools(claim_id: str) -> list[BaseTool]:
         Args:
             decision: approve, decline or refer.
             payout: The payout in US dollars, or 0 for a decline or a referral.
-            reasons: Two or three sentences that explain the decision.
+            reasons: Two or three sentences in English that explain the decision.
+            reasons_tr: The same reasons in Turkish.
             policy_section: The number and name of the section you relied on.
         """
         body = {
             "decision": decision,
             "payout": payout,
             "reasons": reasons,
+            "reasons_tr": reasons_tr,
             "policy_section": policy_section,
         }
         return attempt(f"{path}/decision", body)

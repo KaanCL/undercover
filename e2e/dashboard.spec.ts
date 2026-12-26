@@ -18,6 +18,7 @@ async function decide(
     decision,
     payout,
     reasons: "Reasons from the test.",
+    reasons_tr: "Testin gerekçesi.",
     policy_section: "7. Emergency Medical",
   };
   const response = await request.post(`${path}/decision`, { data });

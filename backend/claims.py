@@ -7,7 +7,14 @@ from typing import Any
 
 from fastapi import HTTPException
 
-from backend.models import Claim, ClaimSummary, NewDecision, NewStep, Step
+from backend.models import (
+    AgentDecision,
+    Claim,
+    ClaimSummary,
+    NewDecision,
+    NewStep,
+    Step,
+)
 from backend.seed import load
 
 AGENT = "UnderCover Agent"
@@ -100,31 +107,37 @@ def handler_name(db: sqlite3.Connection, handler_id: str) -> str:
 
 
 def add_decision(
-    db: sqlite3.Connection, claim_id: str, decided_by: str, new: NewDecision
+    db: sqlite3.Connection,
+    claim_id: str,
+    decided_by: str,
+    new: NewDecision,
+    reasons_tr: str,
 ) -> None:
     """Record a decision, which stands until another one follows it."""
     db.execute(
         """INSERT INTO decisions
-        (claim_id, decided_by, decision, payout, reasons, policy_section, decided_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        (claim_id, decided_by, decision, payout, reasons, reasons_tr,
+        policy_section, decided_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
         [
             claim_id,
             decided_by,
             new.decision,
             new.payout,
             new.reasons,
+            reasons_tr,
             new.policy_section,
             now(),
         ],
     )
 
 
-def decide(db: sqlite3.Connection, claim_id: str, new: NewDecision) -> None:
+def decide(db: sqlite3.Connection, claim_id: str, new: AgentDecision) -> None:
     """Record the agent's decision. A payout over the limit waits for sign-off."""
     over_limit = new.payout > load("company")["payout_approval_limit"]
     state = "waiting_for_sign_off" if over_limit else "decided"
     move(db, claim_id, "in_progress", state)
-    add_decision(db, claim_id, AGENT, new)
+    add_decision(db, claim_id, AGENT, new, new.reasons_tr)
 
 
 def pay(db: sqlite3.Connection, claim_id: str, amount: float) -> None:
@@ -176,7 +189,7 @@ def change_decision(
         "UPDATE claims SET state = 'decided', signed_off_by = ? WHERE claim_id = ?",
         [name if approved else None, claim_id],
     )
-    add_decision(db, claim_id, name, new)
+    add_decision(db, claim_id, name, new, new.reasons)
     if approved:
         pay(db, claim_id, new.payout)
 

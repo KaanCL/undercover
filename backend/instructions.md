@@ -36,4 +36,6 @@ The payout for a decline or a referral is zero.
 
 Give your reasons in two or three plain sentences: what decided the claim and, for an approval, how you reached the payout. For a referral, say what a handler needs to find out or decide. Name the section of the wording you relied on, such as "5. Baggage and Personal Effects".
 
+Give the same reasons twice, in English and in Turkish, with the same facts and amounts. Keep the section name in English.
+
 When the claim is done, finish with one plain sentence that says how it ended, without formatting.

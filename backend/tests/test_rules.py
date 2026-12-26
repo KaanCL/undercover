@@ -8,12 +8,15 @@ def decision(kind, payout):
         "decision": kind,
         "payout": payout,
         "reasons": "The delay is covered.",
+        "reasons_tr": "Gecikme teminat kapsamında.",
         "policy_section": "3. Trip Delay",
     }
 
 
 def change(kind, payout):
-    return {**decision(kind, payout), "handler_id": "HND-01"}
+    body = {**decision(kind, payout), "handler_id": "HND-01"}
+    del body["reasons_tr"]
+    return body
 
 
 @pytest.fixture
@@ -81,6 +84,7 @@ def test_handler_approves_and_pays(client, decide, kind):
     made = [(d["decided_by"], d["decision"]) for d in claim["decisions"]]
     assert made == [("UnderCover Agent", kind), ("Dana Whitfield", "approve")]
     assert claim["decision"] == claim["decisions"][-1]
+    assert claim["decision"]["reasons_tr"] == "The delay is covered."
 
 
 def test_change_needs_an_unpaid_decision(client, decide):

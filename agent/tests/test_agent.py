@@ -31,6 +31,7 @@ def decide(decision, payout):
         decision=decision,
         payout=payout,
         reasons="The delay is covered.",
+        reasons_tr="Gecikme teminat kapsamında.",
         policy_section="3. Trip Delay",
     )
 
@@ -59,6 +60,7 @@ def test_approves_and_pays(client):
     claim = main.run("CLM-1001", "thread-1", llm)
     assert claim["state"] == "decided"
     assert claim["paid_amount"] == 420
+    assert claim["decision"]["reasons_tr"] == "Gecikme teminat kapsamında."
     assert titles(client) == [
         "Reading the claim",
         "Reading the policy wording",

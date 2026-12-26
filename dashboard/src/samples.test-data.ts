@@ -6,6 +6,7 @@ export const approval: Decision = {
   decision: "approve",
   payout: 420,
   reasons: "The delay is covered.",
+  reasons_tr: "Gecikme teminat kapsamında.",
   policy_section: "3. Trip Delay",
   decided_at: "2026-07-01T10:00:00+00:00",
 };

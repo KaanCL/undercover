@@ -2,7 +2,7 @@ import type { Claim, Decision } from "./api";
 import { useLanguage } from "./language";
 
 function DecisionDetails({ decision }: Readonly<{ decision: Decision }>) {
-  const { t, money, time } = useLanguage();
+  const { language, t, money, time } = useLanguage();
   return (
     <>
       <p className="outcome">
@@ -11,7 +11,7 @@ function DecisionDetails({ decision }: Readonly<{ decision: Decision }>) {
           <span className="code">{money(decision.payout)}</span>
         )}
       </p>
-      <p>{decision.reasons}</p>
+      <p>{language === "tr" ? decision.reasons_tr : decision.reasons}</p>
       <p className="muted">
         {t.policySection}: {decision.policy_section}
         <br />

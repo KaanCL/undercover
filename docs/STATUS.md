@@ -5,7 +5,7 @@ The pilot is built, from `docs/PLAN.md`.
 - `backend/`: the records in SQLite, the API, and the rules for decisions, payments and sign-off
 - `agent/`: the UnderCover Agent, which works claims through the API. Its instructions are in `backend/instructions.md`
 - `dashboard/`: the queue, each claim in full with the agent's steps as it works, sign-off, changing a decision, and the agent's instructions
-  - It is in English or Turkish, chosen at the top of the page. The text is in `dashboard/src/strings.ts`. Claims, documents and the agent's own words stay in English
+  - It is in English or Turkish, chosen at the top of the page. The text is in `dashboard/src/strings.ts`. The agent gives its reasons in both languages; claims, documents and its other words stay in English. A handler's reason shows as they wrote it
 - `e2e/`: Playwright tests of the dashboard, with their own ports and database
 
 ## Commands

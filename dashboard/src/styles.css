@@ -10,6 +10,7 @@
   --marigold: #ffc145;
   --coral: #f78c6b;
   --cerulean: #118ab2;
+  --raspberry: #ef476f;
   --midnight: #073b4c;
   background: var(--page);
   color: var(--ink);
@@ -162,14 +163,21 @@ tbody tr:nth-child(odd) {
   color: #ffffff;
 }
 
-.waiting_for_sign_off {
+.waiting_for_sign_off,
+.refer {
   background: var(--marigold);
   color: var(--midnight);
 }
 
-.decided {
+.decided,
+.approve {
   background: var(--sea-green);
   color: var(--midnight);
+}
+
+.decline {
+  background: var(--raspberry);
+  color: #ffffff;
 }
 
 .counts {
@@ -207,9 +215,14 @@ tbody tr:nth-child(odd) {
 
 .outcome {
   display: flex;
+  align-items: center;
   gap: 16px;
   margin: 0;
   font-size: 1.3rem;
+}
+
+.outcome .badge {
+  font-size: 1.1rem;
 }
 
 .earlier {

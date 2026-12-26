@@ -1,10 +1,10 @@
 import { type ClaimSummary, type State, useClaims } from "./api";
-import { Badge } from "./Badge";
+import { Badge, DecisionBadge } from "./Badge";
 import { useLanguage } from "./language";
 import { Loading } from "./Loading";
 
 function Row({ claim }: Readonly<{ claim: ClaimSummary }>) {
-  const { t, money, label } = useLanguage();
+  const { money, label } = useLanguage();
   const { decision } = claim;
   return (
     <tr>
@@ -22,7 +22,7 @@ function Row({ claim }: Readonly<{ claim: ClaimSummary }>) {
       <td>
         <Badge state={claim.state} />
       </td>
-      <td>{decision && t.decisions[decision.decision]}</td>
+      <td>{decision && <DecisionBadge decision={decision.decision} />}</td>
       <td className="number">{decision && money(decision.payout)}</td>
     </tr>
   );

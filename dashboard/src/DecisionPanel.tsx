@@ -1,4 +1,5 @@
 import type { Claim, Decision } from "./api";
+import { DecisionBadge } from "./Badge";
 import { useLanguage } from "./language";
 
 function DecisionDetails({ decision }: Readonly<{ decision: Decision }>) {
@@ -6,7 +7,7 @@ function DecisionDetails({ decision }: Readonly<{ decision: Decision }>) {
   return (
     <>
       <p className="outcome">
-        <strong>{t.decisions[decision.decision]}</strong>
+        <DecisionBadge decision={decision.decision} />
         {decision.payout > 0 && (
           <span className="code">{money(decision.payout)}</span>
         )}

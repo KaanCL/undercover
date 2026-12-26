@@ -18,6 +18,8 @@ BACKEND_URL = "http://localhost:8000"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "openai/gpt-6-luna"
 MAX_STEPS = 40
+# Enough waiting to outlast a limit on requests per minute.
+MAX_RETRIES = 10
 REFUSED = "Refused: "
 
 
@@ -108,6 +110,7 @@ def model() -> ChatOpenAI:
         base_url=OPENROUTER_BASE_URL,
         api_key=SecretStr(os.environ["OPENROUTER_API_KEY"]),
         reasoning_effort=None if name else "low",
+        max_retries=MAX_RETRIES,
     )
 
 

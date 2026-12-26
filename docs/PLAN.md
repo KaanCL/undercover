@@ -155,11 +155,11 @@ Prove the whole pilot works together.
 
 Success criteria:
 
-- [ ] `npm run e2e` passes while `npm run dev` is running, and leaves its claims unchanged
-- [ ] After a reset, `uv run -m agent` leaves no claim `waiting` or `in_progress`
-- [ ] No claim over $1,000 is paid without a sign-off after that run
-- [ ] `docs/STATUS.md` says what is built and lists every command
-- [ ] `npm run check` passes
+- [x] `npm run e2e` passes while `npm run dev` is running, and leaves its claims unchanged
+- [x] After a reset, `uv run -m agent` leaves no claim `waiting` or `in_progress`
+- [x] No claim over $1,000 is paid without a sign-off after that run
+- [x] `docs/STATUS.md` says what is built and lists every command
+- [x] `npm run check` passes
 
 ## Limits of the pilot
 

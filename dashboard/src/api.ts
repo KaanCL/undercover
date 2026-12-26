@@ -1,0 +1,91 @@
+import { useEffect, useState } from "react";
+
+export type State =
+  "waiting" | "in_progress" | "waiting_for_sign_off" | "decided";
+export type DecisionType = "approve" | "decline" | "refer";
+
+export interface Decision {
+  decided_by: string;
+  decision: DecisionType;
+  payout: number;
+  reasons: string;
+  policy_section: string;
+  decided_at: string;
+}
+
+export interface ClaimSummary {
+  claim_id: string;
+  customer_name: string;
+  claim_type: string;
+  summary: string;
+  submitted_on: string;
+  amount_claimed: number;
+  state: State;
+  decision: Decision | null;
+  paid_amount: number | null;
+}
+
+interface PreviousClaim {
+  claim_id: string;
+  incident_date: string;
+  claim_type: string;
+  summary: string;
+  outcome: string;
+  amount_paid: number;
+}
+
+export interface Claim extends ClaimSummary {
+  incident_date: string;
+  incident_location: string;
+  story: string;
+  items: { description: string; category: string; amount: number }[];
+  documents: { name: string; type: string; content: string }[];
+  policy: {
+    policy_id: string;
+    add_ons: string[];
+    purchased_on: string;
+    trip: {
+      destination: string;
+      departs_on: string;
+      returns_on: string;
+      trip_cost: number;
+    };
+    travelers: string[];
+  };
+  plan_terms: { name: string };
+  customer: { customer_since: string; previous_claims: PreviousClaim[] };
+  decisions: Decision[];
+  signed_off_by: string | null;
+  paid_at: string | null;
+}
+
+async function read(path: string): Promise<unknown> {
+  const response = await fetch(path);
+  if (!response.ok)
+    throw new Error(`The backend returned ${String(response.status)}.`);
+  return response.json();
+}
+
+interface Loaded<T> {
+  data: T | undefined;
+  error: string | undefined;
+}
+
+function useData(path: string): Loaded<unknown> {
+  const [data, setData] = useState<unknown>();
+  const [error, setError] = useState<string>();
+
+  useEffect(() => {
+    void read(path).then(setData, (reason: unknown) => {
+      setError(String(reason));
+    });
+  }, [path]);
+
+  return { data, error };
+}
+
+export const useClaims = () => useData("/api/claims") as Loaded<ClaimSummary[]>;
+export const useClaim = (claimId: string) =>
+  useData(`/api/claims/${claimId}`) as Loaded<Claim>;
+export const useInstructions = () =>
+  useData("/api/instructions") as Loaded<{ text: string }>;

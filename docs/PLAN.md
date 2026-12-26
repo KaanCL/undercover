@@ -123,11 +123,11 @@ Build the screens for reading, in the brand's fonts and colors, in light and dar
 
 Success criteria:
 
-- [ ] Component tests cover the three screens, including a claim with no decision yet
-- [ ] In the browser, the queue shows 25 claims, and opening CLM-1001 shows its story, documents and decision
-- [ ] The instructions page has nothing to edit
-- [ ] Light and dark mode are readable, checked with screenshots, and the browser console has no errors
-- [ ] `npm run check:ts` passes
+- [x] Component tests cover the three screens, including a claim with no decision yet
+- [x] In the browser, the queue shows 25 claims, and opening CLM-1001 shows its story, documents and decision
+- [x] The instructions page has nothing to edit
+- [x] Light and dark mode are readable, checked with screenshots, and the browser console has no errors
+- [x] `npm run check:ts` passes
 
 ## Phase 5: The dashboard: live steps, sign-off and changes
 

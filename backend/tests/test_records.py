@@ -41,6 +41,11 @@ def test_policy_wording(client):
     assert "## 5. Baggage and Personal Effects" in text
 
 
+def test_instructions(client):
+    text = client.get("/api/instructions").json()["text"]
+    assert text.startswith("# UnderCover Agent")
+
+
 def test_handlers(client):
     names = [handler["name"] for handler in client.get("/api/handlers").json()]
     assert names == ["Dana Whitfield", "Marcus Oyelaran", "Priya Raman"]

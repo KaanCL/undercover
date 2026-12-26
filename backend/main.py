@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 
@@ -19,6 +20,8 @@ from backend.models import (
     Step,
 )
 from backend.seed import DATA, seed
+
+INSTRUCTIONS = Path(__file__).parent / "instructions.md"
 
 
 @asynccontextmanager
@@ -119,6 +122,12 @@ def change_decision(claim_id: str, change: ChangedDecision) -> Claim:
 def get_policy_wording() -> Document:
     """Get the policy wording in full."""
     return Document(text=(DATA / "policy_wording.md").read_text(encoding="utf-8"))
+
+
+@app.get("/api/instructions", operation_id="get_instructions")
+def get_instructions() -> Document:
+    """Get the agent's instructions."""
+    return Document(text=INSTRUCTIONS.read_text(encoding="utf-8"))
 
 
 @app.get("/api/handlers", operation_id="list_handlers")

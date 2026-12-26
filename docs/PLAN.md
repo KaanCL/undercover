@@ -108,10 +108,10 @@ Build the UnderCover Agent with `create_agent`.
 
 Success criteria:
 
-- [ ] With a stub model, tests cover an approval that is paid, a decline, a referral, a blocked payment over $1,000, a run with no decision and a run with an error
-- [ ] A test confirms the agent's tools are exactly the four above, so it has no way to sign off or change a decision
-- [ ] `uv run -m agent CLM-1001` with the real model records a decision, reasons, a policy section and its steps
-- [ ] `npm run check:python` passes
+- [x] With a stub model, tests cover an approval that is paid, a decline, a referral, a blocked payment over $1,000, a run with no decision and a run with an error
+- [x] A test confirms the agent's tools are exactly the four above, so it has no way to sign off or change a decision
+- [x] `uv run -m agent CLM-1001` with the real model records a decision, reasons, a policy section and its steps
+- [x] `npm run check:python` passes
 
 ## Phase 4: The dashboard: queue, claims and instructions
 

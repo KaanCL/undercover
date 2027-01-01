@@ -16,7 +16,9 @@ load_dotenv(override=True)
 
 BACKEND_URL = "http://localhost:8000"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+OLLAMA_BASE_URL = "http://localhost:11434/v1"
 DEFAULT_MODEL = "openai/gpt-6-luna"
+LOCAL_MODEL = "qwen3.5:2b"
 MAX_STEPS = 40
 # Enough waiting to outlast a limit on requests per minute.
 MAX_RETRIES = 10
@@ -105,8 +107,8 @@ def claim_tools(claim_id: str) -> list[BaseTool]:
     return [read_claim, read_policy_wording, record_decision, pay_claim]
 
 
-def model() -> ChatOpenAI:
-    """Return the model named in MODEL_NAME, or GPT-6 Luna by default."""
+def openrouter_model() -> ChatOpenAI:
+    """Return the model named in MODEL_NAME or GPT-6 Luna by default."""
     name = os.getenv("MODEL_NAME")
     return ChatOpenAI(
         model=name or DEFAULT_MODEL,
@@ -114,6 +116,16 @@ def model() -> ChatOpenAI:
         api_key=SecretStr(os.environ["OPENROUTER_API_KEY"]),
         reasoning_effort=None if name else "low",
         max_retries=MAX_RETRIES,
+    )
+
+
+def local_model() -> ChatOpenAI:
+    """Use Ollama locally without sending an OpenRouter key."""
+    return ChatOpenAI(
+        model=LOCAL_MODEL,
+        base_url=OLLAMA_BASE_URL,
+        api_key=SecretStr("ollama"),
+        reasoning_effort="none",
     )
 
 
@@ -157,7 +169,7 @@ def run(
     post(f"{path}/start")
     try:
         agent = create_agent(
-            llm or model(),
+            llm or openrouter_model(),
             tools=claim_tools(claim_id),
             system_prompt=get("/api/instructions")["text"],
         )

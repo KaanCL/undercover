@@ -13,6 +13,8 @@ CLAIM = "/api/claims/CLM-1001"
 class StubModel(GenericFakeChatModel):
     """A chat model that gives scripted replies in place of a real model."""
 
+    model_name: str = "stub"
+
     def bind_tools(self, tools, **kwargs):
         return self
 
@@ -117,11 +119,15 @@ def test_tools():
 
 def test_command_works_the_queue(client, monkeypatch, capsys):
     monkeypatch.setattr(
-        main, "model", lambda: stub(decide("decline", 0), AIMessage(content="Done."))
+        main,
+        "openrouter_model",
+        lambda: stub(decide("decline", 0), AIMessage(content="Done.")),
     )
     command.main(["CLM-1001"])
     assert capsys.readouterr().out == "CLM-1001: decline, $0.00, decided, not paid\n"
-    monkeypatch.setattr(main, "model", lambda: stub(AIMessage(content="Hello.")))
+    monkeypatch.setattr(
+        main, "openrouter_model", lambda: stub(AIMessage(content="Hello."))
+    )
     command.main([])
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 24
@@ -131,6 +137,34 @@ def test_command_works_the_queue(client, monkeypatch, capsys):
 def test_model_name(monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.delenv("MODEL_NAME", raising=False)
-    assert main.model().model_name == "openai/gpt-6-luna"
+    assert main.openrouter_model().model_name == "openai/gpt-6-luna"
     monkeypatch.setenv("MODEL_NAME", "openrouter/free")
-    assert main.model().model_name == "openrouter/free"
+    assert main.openrouter_model().model_name == "openrouter/free"
+
+
+def test_local_config(monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    llm = main.local_model()
+    assert llm.model_name == "qwen3.5:2b"
+    assert llm.openai_api_base == "http://localhost:11434/v1"
+
+
+def test_local_benchmark(client, monkeypatch, capsys):
+    monkeypatch.setattr(
+        main,
+        "local_model",
+        lambda: stub(decide("decline", 0), AIMessage(content="Done.")),
+    )
+    command.main(["--provider", "local", "--benchmark", "CLM-1001"])
+    output = capsys.readouterr().out
+    assert "Decided 1/1" in output
+    assert "Recording a decision" in output
+    assert "s/claim" in output
+    assert client.get(CLAIM).json()["state"] == "waiting"
+
+
+@pytest.mark.parametrize("args", [["--provider", "unknown"], ["--benchmark"]])
+def test_invalid_options(args):
+    with pytest.raises(SystemExit) as error:
+        command.main(args)
+    assert error.value.code == 2

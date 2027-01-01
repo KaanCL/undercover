@@ -32,7 +32,8 @@ The pilot is built, from `docs/PLAN.md`.
 ## Choosing a model and timing the agent
 
 - `uv run -m agent --provider local CLM-1001` uses Ollama at localhost:11434 with
-  `qwen3.5:2b`. Start Ollama and run `ollama pull qwen3.5:2b` once.
+  `qwen-8k`. Start Ollama, run `ollama pull qwen3.5:2b`, then run
+  `ollama create qwen-8k -f Modelfile` from the repository root once.
 - `uv run -m agent --provider openrouter CLM-1001` uses the configured OpenRouter
   model and may incur charges. This remains the default for normal runs.
 - Omit the claim ID to work all waiting claims. Normal runs need the backend.

@@ -19,7 +19,7 @@ BACKEND_URL = "http://localhost:8000"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 OLLAMA_BASE_URL = "http://localhost:11434/v1"
 DEFAULT_MODEL = "openai/gpt-6-luna"
-LOCAL_MODEL = "qwen3.5:2b"
+LOCAL_MODEL = "qwen-8k"
 MAX_STEPS = 40
 MAX_READ_ROUNDS = 6
 # Enough waiting to outlast a limit on requests per minute.

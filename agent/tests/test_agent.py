@@ -145,7 +145,7 @@ def test_model_name(monkeypatch):
 def test_local_config(monkeypatch):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     llm = main.local_model()
-    assert llm.model_name == "qwen3.5:2b"
+    assert llm.model_name == "qwen-8k"
     assert llm.openai_api_base == "http://localhost:11434/v1"
 
 

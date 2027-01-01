@@ -10,14 +10,18 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.tools import BaseTool, tool
 from langchain_openai import ChatOpenAI
+from langgraph.errors import GraphRecursionError
 from pydantic import SecretStr
 
 load_dotenv(override=True)
 
 BACKEND_URL = "http://localhost:8000"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+OLLAMA_BASE_URL = "http://localhost:11434/v1"
 DEFAULT_MODEL = "openai/gpt-6-luna"
+LOCAL_MODEL = "qwen-8k"
 MAX_STEPS = 40
+MAX_READ_ROUNDS = 6
 # Enough waiting to outlast a limit on requests per minute.
 MAX_RETRIES = 10
 REFUSED = "Refused: "
@@ -105,8 +109,8 @@ def claim_tools(claim_id: str) -> list[BaseTool]:
     return [read_claim, read_policy_wording, record_decision, pay_claim]
 
 
-def model() -> ChatOpenAI:
-    """Return the model named in MODEL_NAME, or GPT-6 Luna by default."""
+def openrouter_model() -> ChatOpenAI:
+    """Return the model named in MODEL_NAME or GPT-6 Luna by default."""
     name = os.getenv("MODEL_NAME")
     return ChatOpenAI(
         model=name or DEFAULT_MODEL,
@@ -114,6 +118,16 @@ def model() -> ChatOpenAI:
         api_key=SecretStr(os.environ["OPENROUTER_API_KEY"]),
         reasoning_effort=None if name else "low",
         max_retries=MAX_RETRIES,
+    )
+
+
+def local_model() -> ChatOpenAI:
+    """Use Ollama locally without sending an OpenRouter key."""
+    return ChatOpenAI(
+        model=LOCAL_MODEL,
+        base_url=OLLAMA_BASE_URL,
+        api_key=SecretStr("ollama"),
+        reasoning_effort="none",
     )
 
 
@@ -157,7 +171,7 @@ def run(
     post(f"{path}/start")
     try:
         agent = create_agent(
-            llm or model(),
+            llm or openrouter_model(),
             tools=claim_tools(claim_id),
             system_prompt=get("/api/instructions")["text"],
         )
@@ -169,11 +183,26 @@ def run(
             },
             stream_mode="updates",
         )
+        read_rounds = 0
         for update in updates:
             for node in update.values():
                 for message in node["messages"]:
                     for title, detail in steps(message):
                         show(title, detail)
+                    if isinstance(message, AIMessage) and message.tool_calls:
+                        read_rounds = (
+                            read_rounds + 1
+                            if all(
+                                call["name"] in {"read_claim", "read_policy_wording"}
+                                for call in message.tool_calls
+                            )
+                            else 0
+                        )
+            if read_rounds >= MAX_READ_ROUNDS:
+                show("Repeated reads", "The agent kept requesting the same records.")
+                break
+    except GraphRecursionError:
+        show("Step limit reached", f"Stopped after {MAX_STEPS} graph steps.")
     finally:
         if get(path)["state"] == "in_progress":
             show("Stopped without a decision", "The claim is back in the queue.")

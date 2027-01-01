@@ -28,3 +28,23 @@ The pilot is built, from `docs/PLAN.md`.
 - A run stopped by force can leave its claim in progress. `uv run -m backend.seed` resets it, with every other claim.
 - A paid claim is final. A handler can change any other decision.
 - The agent works without the claims manual, so some claims that depend on it will be decided wrongly.
+
+## Choosing a model and timing the agent
+
+- `uv run -m agent --provider local CLM-1001` uses Ollama at localhost:11434 with
+  `qwen-8k`. Start Ollama, run `ollama pull qwen3.5:2b`, then run
+  `ollama create qwen-8k -f Modelfile` from the repository root once.
+- `uv run -m agent --provider openrouter CLM-1001` uses the configured OpenRouter
+  model and may incur charges. This remains the default for normal runs.
+- Omit the claim ID to work all waiting claims. Normal runs need the backend.
+- `uv run -m agent --benchmark --provider local CLM-1001` uses a fresh temporary
+  database and the in-process FastAPI app. No running backend is needed.
+  Repeat with `--provider openrouter` to compare the same claim. Without an ID
+  each benchmark runs all 25 claims. The model calls are real.
+  Times include agent and tool execution, including any cold model load.
+  The decided count measures completion, not correctness. No answer key is read.
+
+The agent stops a claim after six consecutive tool rounds that only request
+records or after 40 graph steps. It logs the stop, preserves any recorded
+decision and returns undecided claims to waiting for the next run. The current
+run continues with the next claim.

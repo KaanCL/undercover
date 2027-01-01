@@ -168,3 +168,37 @@ def test_invalid_options(args):
     with pytest.raises(SystemExit) as error:
         command.main(args)
     assert error.value.code == 2
+
+
+def test_repeated_reads_release_claim(client):
+    replies = [
+        call(name) for _ in range(4) for name in ("read_claim", "read_policy_wording")
+    ]
+    for index, reply in enumerate(replies):
+        reply.tool_calls[0]["id"] = str(index)
+    result = main.run("CLM-1001", "loop", stub(*replies))
+    assert result["state"] == "waiting"
+    assert "Repeated reads" in titles(client)
+
+
+def test_step_limit_continues_queue(client, monkeypatch, capsys):
+    monkeypatch.setattr(main, "MAX_STEPS", 3)
+    models = iter(
+        [
+            stub(*[call("read_claim") for _ in range(5)]),
+            stub(AIMessage(content="Done.")),
+        ]
+    )
+    monkeypatch.setattr(main, "local_model", lambda: next(models))
+    original_get = main.get
+    monkeypatch.setattr(
+        main,
+        "get",
+        lambda path: (
+            original_get(path)[:2] if path == "/api/claims" else original_get(path)
+        ),
+    )
+    command.main(["--provider", "local"])
+    assert "Step limit reached" in titles(client)
+    assert client.get(CLAIM).json()["state"] == "waiting"
+    assert "CLM-1002" in capsys.readouterr().out

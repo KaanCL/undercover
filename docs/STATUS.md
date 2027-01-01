@@ -42,3 +42,8 @@ The pilot is built, from `docs/PLAN.md`.
   each benchmark runs all 25 claims. The model calls are real.
   Times include agent and tool execution, including any cold model load.
   The decided count measures completion, not correctness. No answer key is read.
+
+The agent stops a claim after six consecutive tool rounds that only request
+records or after 40 graph steps. It logs the stop, preserves any recorded
+decision and returns undecided claims to waiting for the next run. The current
+run continues with the next claim.

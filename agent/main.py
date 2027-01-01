@@ -10,6 +10,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.tools import BaseTool, tool
 from langchain_openai import ChatOpenAI
+from langgraph.errors import GraphRecursionError
 from pydantic import SecretStr
 
 load_dotenv(override=True)
@@ -20,6 +21,7 @@ OLLAMA_BASE_URL = "http://localhost:11434/v1"
 DEFAULT_MODEL = "openai/gpt-6-luna"
 LOCAL_MODEL = "qwen3.5:2b"
 MAX_STEPS = 40
+MAX_READ_ROUNDS = 6
 # Enough waiting to outlast a limit on requests per minute.
 MAX_RETRIES = 10
 REFUSED = "Refused: "
@@ -181,11 +183,26 @@ def run(
             },
             stream_mode="updates",
         )
+        read_rounds = 0
         for update in updates:
             for node in update.values():
                 for message in node["messages"]:
                     for title, detail in steps(message):
                         show(title, detail)
+                    if isinstance(message, AIMessage) and message.tool_calls:
+                        read_rounds = (
+                            read_rounds + 1
+                            if all(
+                                call["name"] in {"read_claim", "read_policy_wording"}
+                                for call in message.tool_calls
+                            )
+                            else 0
+                        )
+            if read_rounds >= MAX_READ_ROUNDS:
+                show("Repeated reads", "The agent kept requesting the same records.")
+                break
+    except GraphRecursionError:
+        show("Step limit reached", f"Stopped after {MAX_STEPS} graph steps.")
     finally:
         if get(path)["state"] == "in_progress":
             show("Stopped without a decision", "The claim is back in the queue.")
